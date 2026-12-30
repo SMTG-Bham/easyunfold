@@ -13,15 +13,15 @@
 :titlesonly:
 :maxdepth: 1
 
-easyunfold.utils
-easyunfold.effective_mass
-easyunfold.cli
-easyunfold.unfold
 easyunfold.plotting
+easyunfold.utils
+easyunfold.wavefun
+easyunfold.unfold
+easyunfold.procar
 easyunfold.vasp_constant
 easyunfold.wavecar
-easyunfold.wavefun
-easyunfold.procar
+easyunfold.effective_mass
+easyunfold.cli
 ```
 
 ## Package Contents
