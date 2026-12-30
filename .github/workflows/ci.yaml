@@ -28,6 +28,8 @@ jobs:
   build:
 
     runs-on: ${{ matrix.python-version == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
+    permissions:
+      contents: read
     strategy:
       matrix:
         python-version: ['3.9', '3.14', '3.11', '3.12', '3.13', '3.14']
