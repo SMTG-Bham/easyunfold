@@ -536,9 +536,13 @@ def unfold_scatter(ctx, eref, emin, emax, show, title, width, height, dpi, out_f
                                   color=colour,
                                   alpha=alpha,
                                   save=out_file,
-                                  show=show)
+                                  show=False)
     if out_file:
         click.echo(f'Unfolded band structure saved to {out_file}')
+
+    if show:
+        import matplotlib.pyplot as plt
+        plt.show(block=True)
 
 
 def process_dos(dos, dos_elements, dos_orbitals, dos_atoms, gaussian, total_only, atoms, orbitals, poscar, no_total, legend_cutoff, scale):

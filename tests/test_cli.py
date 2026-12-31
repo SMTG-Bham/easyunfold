@@ -283,18 +283,31 @@ def test_unfold(si_project_dir, tag):
     assert Path('unfold.png').is_file()
 
 
-def test_scatter(datapath, tmp_path):
-    """Plot the MgO spectral weights without broadening."""
+@pytest.mark.parametrize('show', [False, True])
+def test_scatter(datapath, tmp_path, monkeypatch, show):
+    """Save the MgO scatter plot before optionally displaying it."""
     import matplotlib.pyplot as plt
 
     out_file = tmp_path / 'mgo.png'
-    output = CliRunner().invoke(easyunfold, [
+    shown = []
+
+    def record_show(*, block):
+        assert out_file.is_file()
+        shown.append(block)
+
+    monkeypatch.setattr(plt, 'show', record_show)
+    args = [
         'unfold', '-d',
         str(datapath('mgo.json')), 'scatter', '--emin', '-2', '--emax', '10', '--factor', '10', '--alpha', '0.7', '-o',
         str(out_file)
-    ])
+    ]
+    if show:
+        args.append('--show')
+
+    output = CliRunner().invoke(easyunfold, args)
     assert output.exit_code == 0, output.output
     assert out_file.is_file()
+    assert shown == ([True] if show else [])
     ax = plt.gca()
     assert ax.get_ylim() == (-2, 10)
     assert ax.collections[0].get_alpha() == 0.7
