@@ -402,15 +402,25 @@ def unfold_effective_mass(ctx, intensity_threshold, spin, band_filter, npoints, 
                 )
 
 
+def add_figure_options(func):
+    """Options shared by the spectral function and spectral weight plots."""
+    click.option('--eref', type=float, help='Reference energy in eV.')(func)
+    click.option('--emin', type=float, default=-5., help='Minimum energy in eV relative to the reference.', show_default=True)(func)
+    click.option('--emax', type=float, default=5., help='Maximum energy in eV relative to the reference.', show_default=True)(func)
+    click.option('--show', is_flag=True, default=False, help='Show the plot interactively.')(func)
+    click.option('--title', help='Title to be used')(func)
+    click.option('--width', help='Width of the figure', type=float, default=4., show_default=True)(func)
+    click.option('--height', help='Height of the figure', type=float, default=3., show_default=True)(func)
+    click.option('--dpi', help='DPI for the figure when saved as raster image.', type=int, default=300, show_default=True)(func)
+    return func
+
+
 def add_plot_options(func):
     """
     Decorator that adds common plotting options to a function
     """
     click.option('--npoints', type=int, default=2000, help='Number of bins for the energy.', show_default=True)(func)
     click.option('--sigma', type=float, default=0.02, help='Smearing width for the energy in eV.', show_default=True)(func)
-    click.option('--eref', type=float, help='Reference energy in eV.')(func)
-    click.option('--emin', type=float, default=-5., help='Minimum energy in eV relative to the reference.', show_default=True)(func)
-    click.option('--emax', type=float, default=5., help='Maximum energy in eV relative to the reference.', show_default=True)(func)
     click.option('--intensity', default=1.0, help='Scaling factor for the colour intensity.', type=float, show_default=True)(func)
     click.option(
         '--vscale',
@@ -421,7 +431,6 @@ def add_plot_options(func):
         show_default=True)(func)
     click.option('--out-file', '-o', default='unfold.png', help='Name of the output file.', show_default=True)(func)
     click.option('--cmap', default='PuRd', help='Name of the colour map to use.', show_default=True)(func)
-    click.option('--show', is_flag=True, default=False, help='Show the plot interactively.')(func)
     click.option('--no-symm-average',
                  is_flag=True,
                  default=False,
@@ -475,11 +484,7 @@ def add_plot_options(func):
                  help='Orbitals to be used for weighting, comma-separated (e.g. "s,p"). If different for different '
                  'atom groups (specified with `--atoms`/`--atoms-idx`, then different groups should be separated '
                  'by "|" (e.g. "px,py|s|p,d").')(func)
-    click.option('--title', help='Title to be used')(func)
-    click.option('--width', help='Width of the figure', type=float, default=4., show_default=True)(func)
-    click.option('--height', help='Height of the figure', type=float, default=3., show_default=True)(func)
-    click.option('--dpi', help='DPI for the figure when saved as raster image.', type=int, default=300, show_default=True)(func)
-    return func
+    return add_figure_options(func)
 
 
 @unfold.command('plot')
@@ -497,6 +502,43 @@ def unfold_plot(ctx, npoints, sigma, eref, out_file, show, emin, emax, cmap, no_
     _unfold_plot(ctx, npoints, sigma, eref, out_file, show, emin, emax, cmap, no_symm_average, vscale, dos, dos_label, zero_line,
                  dos_elements, dos_orbitals, dos_atoms, legend_cutoff, gaussian, no_total, total_only, scale, procar, atoms, poscar,
                  atoms_idx, orbitals, title, width, height, dpi, intensity)
+
+
+@unfold.command('scatter')
+@click.pass_context
+@add_figure_options
+@add_mpl_style_option
+@click.option('--out-file', '-o', default='unfold-scatter.png', help='Name of the output file.', show_default=True)
+@click.option('--factor', type=click.FloatRange(min=0), default=3., help='Scale the marker areas.', show_default=True)
+@click.option('--colour', default='C1', help='Marker colour.', show_default=True)
+@click.option('--alpha', type=click.FloatRange(0, 1), default=0.5, help='Marker opacity.', show_default=True)
+def unfold_scatter(ctx, eref, emin, emax, show, title, width, height, dpi, out_file, factor, colour, alpha):
+    """
+    Plot the unfolded bands with marker areas proportional to the spectral weights.
+
+    Symmetry-related k-points can give overlapping markers. Use ``unfold plot`` to see
+    the broadened spectral function instead.
+    """
+    from easyunfold.plotting import UnfoldPlotter
+
+    unfoldset = ctx.obj['obj']
+    if not unfoldset.is_calculated:
+        click.echo('Unfolding has not been performed yet, please run `unfold calculate` command.')
+        raise click.Abort()
+
+    plotter = UnfoldPlotter(unfoldset)
+    plotter.plot_spectral_weights(eref=eref,
+                                  ylim=(emin, emax),
+                                  figsize=(width, height),
+                                  dpi=dpi,
+                                  title=title,
+                                  factor=factor,
+                                  color=colour,
+                                  alpha=alpha,
+                                  save=out_file,
+                                  show=show)
+    if out_file:
+        click.echo(f'Unfolded band structure saved to {out_file}')
 
 
 def process_dos(dos, dos_elements, dos_orbitals, dos_atoms, gaussian, total_only, atoms, orbitals, poscar, no_total, legend_cutoff, scale):

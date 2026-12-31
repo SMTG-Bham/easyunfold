@@ -115,6 +115,17 @@ There are _many_ customisation options available for the plotting functions in `
 If your `PROCAR(.gz)` file(s) are corrupted or incomplete, the `plot-projections` command will fail with an error message like `ValueError: cannot reshape array of size 73542192 into shape (2,74,348,90,16)`. In cases where the start/end of the `PROCAR` file looks fine, this can sometimes be checked with `grep -E '[^[:print:]]' --color=never PROCAR` which will only show an output if some lines in the file are corrupted. Typically this requires re-running the VASP calculation to give an uncorrupted file. 
 :::
 
+### Spectral weights
+
+To inspect the individual spectral weights in `easyunfold.json` without energy broadening, run:
+
+```bash
+easyunfold unfold scatter --emin -2 --emax 10 --factor 10
+```
+
+This saves `unfold-scatter.png`. The marker area scales with the spectral weight and
+`--factor`. Markers from symmetry-related _k_-points may overlap.
+
 ### Carrier Effective Masses
 
 The command `easyunfold unfold effective-mass` can be used to find the effective masses of the unfolded band structure.

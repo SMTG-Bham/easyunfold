@@ -214,6 +214,10 @@ def test_unfold(si_project_dir, tag):
     assert output.exit_code == 0
     assert 'Please run the supercell' in output.stdout
 
+    output = runner.invoke(easyunfold, ['unfold', '--data-file', 'test.json', 'scatter'])
+    assert output.exit_code != 0
+    assert 'unfold calculate' in output.stdout
+
     # Perform the unfold
     args_calc = [
         'unfold',
@@ -277,6 +281,24 @@ def test_unfold(si_project_dir, tag):
     print(output.stdout)
     assert 'Using custom plotting style' in output.stdout
     assert Path('unfold.png').is_file()
+
+
+def test_scatter(datapath, tmp_path):
+    """Plot the MgO spectral weights without broadening."""
+    import matplotlib.pyplot as plt
+
+    out_file = tmp_path / 'mgo.png'
+    output = CliRunner().invoke(easyunfold, [
+        'unfold', '-d',
+        str(datapath('mgo.json')), 'scatter', '--emin', '-2', '--emax', '10', '--factor', '10', '--alpha', '0.7', '-o',
+        str(out_file)
+    ])
+    assert output.exit_code == 0, output.output
+    assert out_file.is_file()
+    ax = plt.gca()
+    assert ax.get_ylim() == (-2, 10)
+    assert ax.collections[0].get_alpha() == 0.7
+    plt.close(ax.figure)
 
 
 def test_plot_projection(mgo_project_dir):

@@ -65,6 +65,24 @@ def test_plotting(unfold_obj: UnfoldKSet):
     assert isinstance(fig, Figure)
 
 
+def test_spectral_weights_spin_channels():
+    """Each spin should contain only its own weights, even on a short, unlabelled path."""
+    kpoints = [[0, 0, 0], [0.1, 0, 0]]
+    identity = np.eye(3)
+    unfold = UnfoldKSet(identity, kpoints, identity, [identity], [identity], expand=False, kpoint_labels=[])
+    weights = np.array([[[[1., 0.1]]], [[[2., 0.9]]]])
+    unfold.calculated_quantities['spectral_weights_per_set'] = [weights, weights]
+
+    fig = pl.UnfoldPlotter(unfold).plot_spectral_weights(eref=0.5, factor=10)
+    assert len(fig.axes) == 2
+    for ax, energy, size in zip(fig.axes, [0.5, 1.5], [1., 9.]):
+        points = ax.collections[0]
+        np.testing.assert_allclose(points.get_offsets()[:, 1], [energy, energy])
+        np.testing.assert_allclose(points.get_sizes().ravel(), [size, size])
+        np.testing.assert_allclose(ax.get_xlim(), [0, unfold.get_kpoint_distances()[-1]])
+    plt.close(fig)
+
+
 def test_plotting_projection(unfold_obj: UnfoldKSet):
     """Test plotting with projections from PROCAR"""
     # Test using PROCAR for projection plot
