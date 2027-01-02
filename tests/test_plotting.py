@@ -9,7 +9,7 @@ from ase.io import read
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 
-from easyunfold.unfold import UnfoldKSet
+from easyunfold.unfold import LorentzSmearing, UnfoldKSet
 from easyunfold.utils import read_kpoints
 from easyunfold.effective_mass import EffectiveMass
 import easyunfold.plotting as pl
@@ -63,6 +63,23 @@ def test_plotting(unfold_obj: UnfoldKSet):
     eng, sf = unfold_obj.get_spectral_function(npoints=200)
     fig = plotter.plot_spectral_function(eng, sf)
     assert isinstance(fig, Figure)
+
+
+def test_spectral_weights_symmetry(unfold_obj):
+    """Broadening the MgO markers should recover the symmetry-averaged spectral function."""
+    factor = 10
+    sigma = 0.1
+    fig = pl.UnfoldPlotter(unfold_obj).plot_spectral_weights(eref=0, factor=factor)
+    points = fig.axes[0].collections[0]
+    x, energies = np.asarray(points.get_offsets()).T
+    weights = points.get_sizes().ravel() / factor
+    plt.close(fig)
+
+    grid, sf = unfold_obj.get_spectral_function(npoints=200, sigma=sigma)
+    for i, distance in enumerate(unfold_obj.get_kpoint_distances()):
+        mask = x == distance
+        peaks = LorentzSmearing(grid[:, None], energies[mask], sigma=sigma)
+        np.testing.assert_allclose(peaks @ weights[mask], sf[0, :, i])
 
 
 def test_spectral_weights_spin_channels():

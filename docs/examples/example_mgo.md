@@ -117,14 +117,30 @@ If your `PROCAR(.gz)` file(s) are corrupted or incomplete, the `plot-projections
 
 ### Spectral weights
 
-To inspect the individual spectral weights in `easyunfold.json` without energy broadening, run:
+To see which states contribute to the unfolded bands, plot the weights in
+`easyunfold.json` without energy broadening. Here we use the same energy range
+as in the Mg and O projection plot above.
 
 ```bash
-easyunfold unfold scatter --emin -2 --emax 10 --factor 10
+easyunfold unfold scatter --emin -6 --emax 20 --factor 24 --alpha 0.8 \
+    --colour '#3953a4' --width 5.6 --height 4.2 --dpi 400
 ```
 
-This saves `unfold-scatter.png`. The marker area scales with the spectral weight and
-`--factor`. Markers from symmetry-related _k_-points may overlap.
+```{figure} ../../examples/MgO/unfold-scatter.png
+:alt: Unfolded MgO bands showing individual spectral weights along the path from Gamma through L, W and X back to Gamma.
+:width: 560px
+
+Spectral weights for the displaced Mg supercell. Energies are relative to the valence band maximum.
+```
+
+Each marker stays at the energy of the corresponding supercell state. Its area
+is proportional to the spectral weight multiplied by the symmetry weight of
+that _k_-point. For example, two states with the same spectral weight but
+symmetry weights of 1/3 and 2/3 have marker areas in the ratio 1:2.
+`--factor` scales all areas together and `--alpha` sets a common opacity.
+
+At L, several contributions near 7.6 eV overlap. To see their summed
+intensity, use `easyunfold unfold plot` with the same energy limits.
 
 ### Carrier Effective Masses
 
