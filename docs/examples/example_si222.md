@@ -155,6 +155,27 @@ to symmetry breaking from the displaced atom.
 Primitive cell band structure of Si.
 ```
 
+### Inspecting individual spectral weights
+
+To look more closely at the extra branches along $\Gamma$–L, plot the
+individual states within 5 eV of the valence band maximum. To reproduce the
+figure, run `easyunfold generate` and `easyunfold unfold calculate` as above
+with symmetry expansion enabled. The bundled JSON was generated with an
+earlier version and can give different weights.
+
+```bash
+easyunfold unfold scatter --emin -5 --emax 5 --factor 24 --alpha 0.8 \
+    --colour '#3953a4' --width 5.6 --height 4.2 --dpi 400
+```
+
+```{figure} ../../examples/Si222/unfold-scatter.png
+:alt: Spectral weights for the displaced Si supercell showing distinct branches between Gamma and L.
+:width: 560px
+
+Unfolded Si bands without broadening. Small markers indicate weak contributions.
+Where states overlap, compare with the spectral function above.
+```
+
 ## What happens if symmetry is not properly taken into account?
 
 It is quite common that the supercell has lower symmetry compared to the primitive cell. 

@@ -529,12 +529,12 @@ class UnfoldPlotter:
             fig = axes[0].figure
 
         kweights = unfold.expansion_results['weights']
-        xs = []
-        ys = []
-        ss = []
         # Each spin channel
         for (ispin, ax_) in zip(range(nspin), axes):
             # Collect data
+            xs = []
+            ys = []
+            ss = []
             for (ik, sw) in enumerate(sws):
                 # Each sub kpoint
                 for isubk in range(sw.shape[1]):
@@ -553,7 +553,7 @@ class UnfoldPlotter:
                 alpha=alpha,
                 lw=0.0,
             )
-            ax_.set_xlim(0, kdist.max() - 1)
+            ax_.set_xlim(0, kdist.max())
             ax_.set_ylim(ylim)
             spin_label = 'Up' if ispin == 0 else 'Down'
             spin_title = f'Spin {spin_label}'

@@ -9,7 +9,7 @@ from ase.io import read
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 
-from easyunfold.unfold import UnfoldKSet
+from easyunfold.unfold import LorentzSmearing, UnfoldKSet
 from easyunfold.utils import read_kpoints
 from easyunfold.effective_mass import EffectiveMass
 import easyunfold.plotting as pl
@@ -63,6 +63,41 @@ def test_plotting(unfold_obj: UnfoldKSet):
     eng, sf = unfold_obj.get_spectral_function(npoints=200)
     fig = plotter.plot_spectral_function(eng, sf)
     assert isinstance(fig, Figure)
+
+
+def test_spectral_weights_symmetry(unfold_obj):
+    """Broadening the MgO markers should recover the symmetry-averaged spectral function."""
+    factor = 10
+    sigma = 0.1
+    fig = pl.UnfoldPlotter(unfold_obj).plot_spectral_weights(eref=0, factor=factor)
+    points = fig.axes[0].collections[0]
+    x, energies = np.asarray(points.get_offsets()).T
+    weights = points.get_sizes().ravel() / factor
+    plt.close(fig)
+
+    grid, sf = unfold_obj.get_spectral_function(npoints=200, sigma=sigma)
+    for i, distance in enumerate(unfold_obj.get_kpoint_distances()):
+        mask = x == distance
+        peaks = LorentzSmearing(grid[:, None], energies[mask], sigma=sigma)
+        np.testing.assert_allclose(peaks @ weights[mask], sf[0, :, i])
+
+
+def test_spectral_weights_spin_channels():
+    """Each spin should contain only its own weights, even on a short, unlabelled path."""
+    kpoints = [[0, 0, 0], [0.1, 0, 0]]
+    identity = np.eye(3)
+    unfold = UnfoldKSet(identity, kpoints, identity, [identity], [identity], expand=False, kpoint_labels=[])
+    weights = np.array([[[[1., 0.1]]], [[[2., 0.9]]]])
+    unfold.calculated_quantities['spectral_weights_per_set'] = [weights, weights]
+
+    fig = pl.UnfoldPlotter(unfold).plot_spectral_weights(eref=0.5, factor=10)
+    assert len(fig.axes) == 2
+    for ax, energy, size in zip(fig.axes, [0.5, 1.5], [1., 9.]):
+        points = ax.collections[0]
+        np.testing.assert_allclose(points.get_offsets()[:, 1], [energy, energy])
+        np.testing.assert_allclose(points.get_sizes().ravel(), [size, size])
+        np.testing.assert_allclose(ax.get_xlim(), [0, unfold.get_kpoint_distances()[-1]])
+    plt.close(fig)
 
 
 def test_plotting_projection(unfold_obj: UnfoldKSet):

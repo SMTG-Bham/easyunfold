@@ -115,6 +115,33 @@ There are _many_ customisation options available for the plotting functions in `
 If your `PROCAR(.gz)` file(s) are corrupted or incomplete, the `plot-projections` command will fail with an error message like `ValueError: cannot reshape array of size 73542192 into shape (2,74,348,90,16)`. In cases where the start/end of the `PROCAR` file looks fine, this can sometimes be checked with `grep -E '[^[:print:]]' --color=never PROCAR` which will only show an output if some lines in the file are corrupted. Typically this requires re-running the VASP calculation to give an uncorrupted file. 
 :::
 
+### Spectral weights
+
+To see which states contribute to the unfolded bands, plot the weights in
+`easyunfold.json` without energy broadening. Here we use the same energy range
+as in the Mg and O projection plot above.
+
+```bash
+easyunfold unfold scatter --emin -6 --emax 20 --factor 24 --alpha 0.8 \
+    --colour '#3953a4' --width 5.6 --height 4.2 --dpi 400
+```
+
+```{figure} ../../examples/MgO/unfold-scatter.png
+:alt: Unfolded MgO bands showing individual spectral weights along the path from Gamma through L, W and X back to Gamma.
+:width: 560px
+
+Spectral weights for the displaced Mg supercell. Energies are relative to the valence band maximum.
+```
+
+Each marker stays at the energy of the corresponding supercell state. Its area
+is proportional to the spectral weight multiplied by the symmetry weight of
+that _k_-point. For example, two states with the same spectral weight but
+symmetry weights of 1/3 and 2/3 have marker areas in the ratio 1:2.
+`--factor` scales all areas together and `--alpha` sets a common opacity.
+
+At L, several contributions near 7.6 eV overlap. To see their summed
+intensity, use `easyunfold unfold plot` with the same energy limits.
+
 ### Carrier Effective Masses
 
 The command `easyunfold unfold effective-mass` can be used to find the effective masses of the unfolded band structure.
